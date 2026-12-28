@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #171717;
+}
+
+.gallery {
+  width: 100%;
+  height: 100%;
+  padding: 3%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 2%;
+}
+
+.slot {
+  background: #292929;
+  border: 3px solid #b99b59;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.slot img.visible {
+  display: block;
+}
+</style>
+</head>
+
+<body>
+
+<div class="gallery">
+  <div class="slot"><img id="photo0"></div>
+  <div class="slot"><img id="photo1"></div>
+  <div class="slot"><img id="photo2"></div>
+  <div class="slot"><img id="photo3"></div>
+  <div class="slot"><img id="photo4"></div>
+  <div class="slot"><img id="photo5"></div>
+</div>
+
+<script>
+window.addEventListener("bsmessage", function(e) {
+  try {
+    const message = JSON.parse(e.detail.message);
+
+    if (message.event !== "gallery-update") return;
+
+    for (let i = 0; i < 6; i++) {
+      const img = document.getElementById("photo" + i);
+      const url = message.photos[i];
+
+      if (url) {
+        img.src = url;
+        img.classList.add("visible");
+      } else {
+        img.removeAttribute("src");
+        img.classList.remove("visible");
+      }
+    }
+  } catch (error) {
+    console.error("Gallery error:", error);
+  }
+});
+
+function notifyReady() {
+  if (window.O && window.O.sendMessage) {
+    window.O.sendMessage("app",
+      JSON.stringify({
+        from: "photo-gallery",
+        event: "ready"
+      })
+    );
+  } else {
+    setTimeout(notifyReady, 100);
+  }
+}
+
+notifyReady();
+</script>
+
+</body>
+</html>
